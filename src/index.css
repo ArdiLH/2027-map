@@ -1,0 +1,9 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+body{@apply bg-bg text-ink font-sans}
+@layer components{
+.card{@apply bg-white border border-line rounded-2xl p-4}
+.inp{@apply flex-1 min-w-0 border border-line rounded-xl px-3 py-2 bg-white}
+.btn{@apply bg-ink text-white rounded-xl px-4 py-2 font-semibold}
+}
