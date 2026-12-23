@@ -1,5 +1,6 @@
-import { createContext, useContext, useEffect, useState, ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, ReactNode } from 'react'
 import { format, subDays } from 'date-fns'
+import { supabase } from './supabase'
 
 export type Step = { id: string; text: string; done: boolean; due?: string }
 export type Goal = { id: string; title: string; steps: Step[]; category?: string; desc?: string }
@@ -10,8 +11,8 @@ type Data = { goals: Goal[]; habits: Habit[]; notes: Note[]; plan: Item[]; wins:
 
 const KEY = 'life-map-2027'
 const empty: Data = { goals: [], habits: [], notes: [], plan: [], wins: [] }
-const load = (): Data => {
-  try { return { ...empty, ...JSON.parse(localStorage.getItem(KEY) || '{}') } } catch { return empty }
+const local = (): Data | null => {
+  try { const v = localStorage.getItem(KEY); return v ? { ...empty, ...JSON.parse(v) } : null } catch { return null }
 }
 
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
@@ -23,12 +24,57 @@ export const streak = (h: Habit) => {
   return n
 }
 
-const Ctx = createContext<{ data: Data; put: (p: Partial<Data>) => void }>(null!)
+const Ctx = createContext<{ data: Data; put: (p: Partial<Data>) => void; status: string }>(null!)
 export const useApp = () => useContext(Ctx)
-export function Provider({ children }: { children: ReactNode }) {
-  const [data, setData] = useState(load)
-  useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(data)) } catch { /* penyimpanan penuh/diblokir */ } }, [data])
-  return <Ctx.Provider value={{ data, put: p => setData(d => ({ ...d, ...p })) }}>{children}</Ctx.Provider>
+export function Provider({ userId, children }: { userId: string; children: ReactNode }) {
+  const [data, setData] = useState<Data | null>(null)
+  const [error, setError] = useState('')
+  const [status, setStatus] = useState('Tersimpan')
+  const [version, setVersion] = useState(0)
+  const queue = useRef(Promise.resolve())
+  const latest = useRef(0)
+
+  const save = async (d: Data) => {
+    const { error } = await supabase.from('life_data').upsert({ user_id: userId, data: d, updated_at: new Date().toISOString() })
+    return !error
+  }
+
+  useEffect(() => {
+    (async () => {
+      const { data: row, error } = await supabase.from('life_data').select('data').eq('user_id', userId).maybeSingle()
+      if (error) return setError(error.message)
+      if (row) return setData({ ...empty, ...row.data })
+      // Akun baru: pindahkan data lama di browser ini ke akun, sekali saja
+      const old = local()
+      if (old && await save(old)) localStorage.removeItem(KEY)
+      setData(old ?? empty)
+    })()
+  }, [])
+
+  useEffect(() => {
+    if (!data || !version) return
+    latest.current = version
+    setStatus('Menyimpan…')
+    const timer = setTimeout(() => {
+      queue.current = queue.current.then(async () => {
+        const ok = await save(data)
+        if (latest.current === version) setStatus(ok ? 'Tersimpan' : 'Gagal menyimpan')
+      })
+    }, 600)
+    return () => clearTimeout(timer)
+  }, [version])
+
+  useEffect(() => {
+    if (status === 'Tersimpan') return
+    const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = '' }
+    addEventListener('beforeunload', warn)
+    return () => removeEventListener('beforeunload', warn)
+  }, [status])
+
+  if (error) return <p className="p-8">Gagal memuat data: {error}. Muat ulang halaman.</p>
+  if (!data) return <p className="p-8">Memuat data…</p>
+  const put = (p: Partial<Data>) => { setData(d => ({ ...d!, ...p })); setVersion(v => v + 1) }
+  return <Ctx.Provider value={{ data, put, status }}>{children}</Ctx.Provider>
 }
 
 export const sample = (): Data => {

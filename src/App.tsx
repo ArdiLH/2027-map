@@ -4,6 +4,7 @@ import { addDays, format, getISOWeek, parseISO, setDefaultOptions, startOfWeek }
 import { id } from 'date-fns/locale'
 import { BookText, Calendar, Check, ChevronLeft, ChevronRight, Flag, LayoutGrid, Plus, Sparkle, Target, X, Zap } from 'lucide-react'
 import { day, progress, sample, streak, uid, useApp, Goal, Habit, Item } from './store'
+import { supabase } from './supabase'
 
 setDefaultOptions({ locale: id })
 const labels: Record<string, string> = { Health: 'Kesehatan', Learning: 'Belajar', Creativity: 'Kreativitas', Money: 'Keuangan', Reflection: 'Refleksi', Goal: 'Tujuan', 'All goals': 'Semua', 'In progress': 'Berjalan', Complete: 'Selesai', Restful: 'Santai', Steady: 'Stabil', Energized: 'Semangat', Heavy: 'Berat' }
@@ -154,7 +155,7 @@ function Reflections() {
       <div className="card lg:col-span-2 space-y-3"><h2 className="h2">Refleksi mingguan</h2><p>Bagaimana rasanya minggu ini?</p>
         <div className="flex flex-wrap gap-2">{['Restful', 'Steady', 'Energized', 'Heavy'].map(m => <button key={m} onClick={() => { setMood(m); setSaved(false) }} className={`rounded-lg border border-line px-3 py-1 ${m === mood ? 'bg-ink text-white' : ''}`}>{t(m)}</button>)}</div>
         <textarea aria-label="Apa yang membuatmu maju?" placeholder="Apa yang membuatmu maju?" className="inp h-32 !bg-bg" value={text} onChange={e => { setText(e.target.value); setSaved(false) }} />
-        <div className="flex justify-between items-center"><span className="text-mute text-xs">Hanya tersimpan di browser ini.</span><button className="btn" onClick={() => { if (!text.trim()) return; put({ notes: [...notes.filter(n => n.date !== day()), { date: day(), text, mood }] }); setSaved(true) }}>{saved ? 'Tersimpan' : 'Simpan refleksi'}</button></div></div>
+        <div className="flex justify-between items-center"><span className="text-mute text-xs">Tersimpan di akun Anda.</span><button className="btn" onClick={() => { if (!text.trim()) return; put({ notes: [...notes.filter(n => n.date !== day()), { date: day(), text, mood }] }); setSaved(true) }}>{saved ? 'Tersimpan' : 'Simpan refleksi'}</button></div></div>
       <div className="card !bg-lav2 self-start space-y-3"><p className="meta">Pertanyaan minggu ini</p><h2 className="text-2xl font-bold">Apa yang terasa lebih mudah minggu ini dibanding bulan Januari?</h2></div>
     </div>
     <h2 className="h2">Refleksi sebelumnya</h2>
@@ -166,7 +167,7 @@ function Reflections() {
 const pages = [['/', 'Ringkasan', LayoutGrid, Overview], ['/goals', 'Tujuan', Target, Goals], ['/planner', 'Rencana harian', Calendar, Planner], ['/habits', 'Kebiasaan', Zap, Habits], ['/milestones', 'Pencapaian', Flag, Milestones], ['/reflections', 'Refleksi', BookText, Reflections]] as const
 
 export default function App() {
-  const { data, put } = useApp()
+  const { data, put, status } = useApp()
   const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
   const name = pages.find(p => p[0] === pathname)?.[1] ?? 'Ringkasan'
@@ -185,7 +186,8 @@ export default function App() {
     <aside className="bg-white border-b md:border-b-0 md:border-r border-line p-4 md:w-56 shrink-0 md:h-screen md:sticky md:top-0 flex flex-col gap-4">
       <div className="flex gap-3 items-center"><span className="w-9 h-9 rounded-lg bg-ink text-lime grid place-items-center"><Sparkle size={18} fill="currentColor" /></span><div><b>2027 LIFE MAP</b><p className="meta !text-[9px]">Perencana pribadi</p></div></div>
       <nav className="flex md:flex-col gap-1 overflow-x-auto">{pages.map(([to, label, Icon]) => <NavLink key={to} to={to} end className={({ isActive }) => `flex gap-3 items-center whitespace-nowrap rounded-lg px-3 py-2.5 font-medium ${isActive ? 'bg-lav2' : 'text-mute'}`}><Icon size={16} />{label}</NavLink>)}</nav>
-      <div className="hidden md:block mt-auto bg-bg rounded-xl p-3"><p className="meta !text-[9px]">Tahun untuk menuntaskan</p><p className="font-semibold mt-2">Tahunmu. Tujuanmu. Perjalananmu.</p></div>
+      <div className="md:mt-auto flex justify-between items-center gap-2"><span role="status" className="meta">{status}</span><button className="underline disabled:opacity-50" disabled={status === 'Menyimpan…'} onClick={() => (status === 'Tersimpan' || confirm('Perubahan terakhir belum tersimpan. Tetap keluar?')) && supabase.auth.signOut()}>Keluar</button></div>
+      <div className="hidden md:block bg-bg rounded-xl p-3"><p className="meta !text-[9px]">Tahun untuk menuntaskan</p><p className="font-semibold mt-2">Tahunmu. Tujuanmu. Perjalananmu.</p></div>
     </aside>
     <div className="flex-1 min-w-0">
       <header className="flex justify-between items-center gap-3 border-b border-line px-4 md:px-8 py-3"><span className="text-mute">Ruang saya / <b className="text-ink">{name}</b></span><span className="meta ml-auto hidden sm:block">{format(new Date(), 'EEE, MMM d, yyyy')}</span>{action && <button className="btn flex gap-2 items-center" onClick={() => setOpen(true)}><Plus size={16} />{action.label}</button>}</header>
