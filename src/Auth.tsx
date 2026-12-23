@@ -20,20 +20,20 @@ function Login() {
     if (error) setMsg(`Gagal: ${error.message}`)
     else if (daftar && !data.session) setMsg('Cek email Anda untuk konfirmasi, lalu masuk.')
   }
-  return <div className="min-h-screen grid lg:grid-cols-2 bg-bg">
+  return <div className="min-h-[100dvh] flex flex-col lg:grid lg:grid-cols-2 bg-bg">
     <style>{css}</style>
-    <section className="bg-lav flex flex-col items-center justify-center p-8 overflow-hidden">
-      <div className="w-full max-w-lg">
-        <h1 className="text-5xl xl:text-8xl font-extrabold tracking-tighter leading-none">Jadikan ini<br />tahunmu.</h1>
-        <p className="mt-4 text-lg">Tahunmu. Tujuanmu. Perjalananmu.</p>
+    <section className="bg-lav flex items-center justify-between gap-3 px-5 py-3 lg:flex-col lg:justify-center lg:p-8 overflow-hidden">
+      <div className="lg:w-full max-w-lg">
+        <h1 className="text-2xl lg:text-5xl xl:text-8xl font-extrabold tracking-tighter leading-none">Jadikan ini<br />tahunmu.</h1>
+        <p className="mt-1 lg:mt-4 text-xs lg:text-lg">Tahunmu. Tujuanmu. Perjalananmu.</p>
       </div>
       <Karakter />
     </section>
-    <main className="grid place-items-center p-6">
-      <form onSubmit={submit} className="card w-full max-w-md !p-8 !rounded-3xl">
-        <div className="flex gap-3 items-center"><span className="w-12 h-12 rounded-xl bg-ink text-lime grid place-items-center"><Sparkle fill="currentColor" /></span><b className="text-base">2027 LIFE MAP</b></div>
-        <div key={String(daftar)} className="masuk space-y-4 mt-7">
-          <h2 className="text-3xl font-extrabold">{daftar ? 'Buat akun' : 'Masuk'}</h2>
+    <main className="flex-1 grid place-items-center p-3 lg:p-6">
+      <form onSubmit={submit} className="card w-full max-w-md !p-5 lg:!p-8 !rounded-3xl">
+        <div className="hidden lg:flex gap-3 items-center"><span className="w-12 h-12 rounded-xl bg-ink text-lime grid place-items-center"><Sparkle fill="currentColor" /></span><b className="text-base">2027 LIFE MAP</b></div>
+        <div key={String(daftar)} className="masuk space-y-3 lg:space-y-4 lg:mt-7">
+          <h2 className="text-2xl lg:text-3xl font-extrabold">{daftar ? 'Buat akun' : 'Masuk'}</h2>
           <label className="block space-y-1"><span>Email</span><input name="email" type="email" autoComplete="email" required className="inp isian" /></label>
           <label className="block space-y-1"><span>Kata sandi (minimal 6 karakter)</span><input name="password" type="password" minLength={6} autoComplete={daftar ? 'new-password' : 'current-password'} required className="inp isian" /></label>
           {msg && <p role="status" className="masuk">{msg}</p>}
@@ -45,7 +45,15 @@ function Login() {
   </div>
 }
 
-// GANTI KARAKTER: ganti isi <div ref={badan}> dengan <img src="..." alt="" />
+// ============================================================
+// CATATAN: KARAKTER INI MASIH DUMMY, NANTI GANTI DENGAN DESAINMU
+// 1. Buat folder "public" di root proyek (sejajar index.html).
+// 2. Taruh gambarmu di sana, misalnya public/karakter.gif
+//    (GIF, PNG, WebP, atau SVG, sebaiknya latar transparan).
+// 3. Isi baris di bawah: const GAMBAR = 'karakter.gif'
+// ============================================================
+const GAMBAR = ''
+
 function Karakter() {
   const badan = useRef<HTMLDivElement>(null)
   const pupil = useRef<SVGGElement>(null)
@@ -53,13 +61,14 @@ function Karakter() {
   useEffect(() => {
     const diam = matchMedia('(prefers-reduced-motion: reduce)').matches
     let tx = 0, ty = 0, x = 0, y = 0, frame = 0
+    const adaMouse = matchMedia('(hover: hover) and (pointer: fine)').matches
     const arahkan = (px: number, py: number) => {
       const r = badan.current!.getBoundingClientRect()
       tx = px - (r.left + r.width / 2 - x * 30); ty = py - (r.top + r.height / 2 - y * 18)
     }
-    const gerakMouse = (e: PointerEvent) => arahkan(e.clientX, e.clientY)
-    const fokus = (e: FocusEvent) => { const r = (e.target as Element).getBoundingClientRect(); arahkan(r.left + 40, r.top + 25) }
     const gerak = () => {
+      // Di HP tidak mengikuti sentuhan: karakter menengok pelan dengan sendirinya
+      if (!adaMouse && !diam) { const w = performance.now() / 1400; tx = Math.sin(w) * 300; ty = Math.sin(w / 2) * 120 }
       x += (Math.max(-1, Math.min(1, tx / 500)) - x) * .08
       y += (Math.max(-1, Math.min(1, ty / 400)) - y) * .08
       if (!diam) badan.current!.style.transform = `translate(${x * 30}px,${y * 18}px) rotate(${x * 7}deg)`
@@ -67,14 +76,16 @@ function Karakter() {
       tangan.current?.setAttribute('transform', `rotate(${Math.max(-50, Math.min(50, Math.atan2(ty, Math.abs(tx) + 1) * 57))} 225 165)`)
       frame = requestAnimationFrame(gerak)
     }
-    addEventListener('pointermove', gerakMouse); addEventListener('pointerdown', gerakMouse); addEventListener('focusin', fokus)
+    const gerakMouse = (e: PointerEvent) => { if (e.pointerType === 'mouse') arahkan(e.clientX, e.clientY) }
+    addEventListener('pointermove', gerakMouse)
     gerak()
     return () => {
       cancelAnimationFrame(frame)
-      removeEventListener('pointermove', gerakMouse); removeEventListener('pointerdown', gerakMouse); removeEventListener('focusin', fokus)
+      removeEventListener('pointermove', gerakMouse)
     }
   }, [])
-  return <div ref={badan} className="w-56 lg:w-4/5 max-w-sm mt-6">
+  return <div ref={badan} className="karakter w-28 shrink-0 lg:w-4/5 max-w-sm lg:mt-6">
+    {GAMBAR ? <img src={import.meta.env.BASE_URL + GAMBAR} alt="" className="melayang w-full" /> :
     <svg viewBox="0 0 320 300" aria-hidden="true" className="melayang w-full">
       <ellipse cx="160" cy="282" rx="90" ry="10" fill="#181718" opacity=".15" />
       <path d="M125 225v45h-20M195 225v45h20" fill="none" stroke="#181718" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" />
@@ -84,11 +95,12 @@ function Karakter() {
       <g className="mata"><circle cx="128" cy="135" r="24" fill="#fff" /><circle cx="192" cy="135" r="24" fill="#fff" />
         <g ref={pupil} fill="#181718"><circle cx="128" cy="135" r="11" /><circle cx="192" cy="135" r="11" /></g></g>
       <path d="M135 180q25 25 50 0" fill="none" stroke="#181718" strokeWidth="8" strokeLinecap="round" />
-    </svg>
+    </svg>}
   </div>
 }
 
 const css = `
+@media (max-width:1023px) and (max-height:600px){.karakter{display:none}}
 .melayang{animation:melayang 2.4s ease-in-out infinite}
 @keyframes melayang{50%{transform:translateY(-12px)}}
 .mata{animation:kedip 4s infinite;transform-box:fill-box;transform-origin:center}
