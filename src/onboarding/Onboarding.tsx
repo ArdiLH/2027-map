@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { Moon, Sun } from 'lucide-react'
-import Mascot from './Mascot'
+import Leo from './Leo'
 import LoginCard from './LoginCard'
 import { useTheme } from '../theme'
 import './onboarding.css'
@@ -34,15 +34,15 @@ export default function Onboarding() {
       <section className={`ob-slide ob-welcome ${slide === 0 ? 'on' : ''}`} onClick={() => go(1)}>
         <Title />
         <button className="ob-btn ob-orange" onClick={() => go(1)}>Lanjut →</button>
-        <Mascot pose="welcome" className="ob-big" />
+        <Leo className="ob-big" />
       </section>
       <section className={`ob-slide ob-journey ${slide === 1 ? 'on' : ''}`}>
         <Title />
-        <Mascot pose="wave" className="ob-stand" />
+        <Leo className="ob-stand" />
         <button className="ob-btn ob-orange" onClick={() => go(2)}>Mulai Perjalananmu</button>
       </section>
       <section className={`ob-slide ob-login ${slide === 2 ? 'on' : ''}`}>
-        <Mascot pose="login" className="ob-peek" />
+        <Leo className="ob-peek" />
         <LoginCard />
       </section>
     </div>
