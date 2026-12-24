@@ -80,3 +80,10 @@
 .ob .ob-journey .ob-title h1{font-size:min(7vw,11vh)}
 .ob .ob-journey .ob-title p{margin-top:12px;font-size:min(1.7vw,2.8vh)}
 }
+
+/* Maskot login: kepala besar, badan tersembunyi di balik kartu */
+.ob .ob-login .ob-peek{--m:min(70vw,37vh,340px);width:var(--m);height:calc(var(--m) * .82);margin:0;display:block}
+.ob .ob-peek .ob-float{width:100%;height:auto;max-width:none}
+@media (min-width:900px) and (min-height:600px){
+.ob .ob-login .ob-peek{--m:min(36vw,56vh);height:calc(var(--m) * 1.3)}
+}

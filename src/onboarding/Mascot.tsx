@@ -5,6 +5,9 @@ const folder = `${import.meta.env.BASE_URL}mascot/`
 export type Pose = 'welcome' | 'login' | 'wave'
 
 export default function Mascot({ pose, className = '' }: { pose: Pose; className?: string }) {
+  // Slide login punya karakter sendiri
+  const anim = pose === 'login' ? 'login.webp' : 'mascot.webp'
+  const still = pose === 'login' ? 'login.png' : 'lion.png'
   const [gif, setGif] = useState(false)
   const look = useRef<HTMLDivElement>(null)
 
@@ -31,9 +34,9 @@ export default function Mascot({ pose, className = '' }: { pose: Pose; className
   useEffect(() => {
     const img = new Image()
     img.onload = () => setGif(true)
-    img.src = `${folder}mascot.webp`
+    img.src = `${folder}${anim}`
     return () => { img.onload = null }
-  }, [])
+  }, [anim])
 
   // Menengok ringan ke arah kursor (hanya mouse, bukan sentuhan)
   useEffect(() => {
@@ -52,6 +55,6 @@ export default function Mascot({ pose, className = '' }: { pose: Pose; className
   }, [])
 
   return <div className={`ob-mascot ${className}`}>
-    <div ref={look} className="ob-look"><img className="ob-float" src={`${folder}${gif ? 'mascot.webp' : 'lion.png'}`} alt="LIONBYTE, maskot singa berkepala komputer" draggable={false} onLoad={e => measure(e.currentTarget)} /></div>
+    <div ref={look} className="ob-look"><img className="ob-float" src={`${folder}${gif ? anim : still}`} alt="LIONBYTE, maskot singa berkepala komputer" draggable={false} onLoad={e => measure(e.currentTarget)} /></div>
   </div>
 }
