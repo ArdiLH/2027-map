@@ -2,8 +2,8 @@ import { createContext, useContext, useEffect, useRef, useState, ReactNode } fro
 import { format, subDays } from 'date-fns'
 import { supabase } from './supabase'
 
-export type Step = { id: string; text: string; done: boolean; due?: string }
-export type Goal = { id: string; title: string; steps: Step[]; category?: string; desc?: string }
+export type Step = { id: string; text: string; done: boolean; startDate?: string; due?: string }
+export type Goal = { id: string; title: string; steps: Step[]; category?: string; desc?: string; startDate?: string; endDate?: string }
 export type Habit = { id: string; name: string; desc?: string; dates: string[] }
 export type Note = { date: string; text: string; mood?: string }
 export type Item = { id: string; date: string; title: string; category: string; time?: string; desc?: string; done?: boolean }

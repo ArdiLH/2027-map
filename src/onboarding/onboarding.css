@@ -58,12 +58,12 @@
 .ob-welcome .ob-btn{display:none}
 .ob-welcome .ob-big{position:absolute;inset:0;height:100%;margin:0;display:block}
 .ob-welcome .ob-big:hover{transform:none}
-.ob-welcome .ob-float{position:absolute;width:calc(var(--w,1) * 84cqw);max-width:none;height:auto;left:calc(50% - var(--w,1) * var(--x,.5) * 84cqw);top:calc(37% - var(--w,1) * var(--y,0) * 84cqw);filter:none}
+.ob-welcome .ob-float{position:absolute;width:calc(var(--w,1) * 116cqw);max-width:none;height:auto;left:calc(50% - var(--w,1) * var(--x,.5) * 116cqw);top:calc(40% - var(--w,1) * var(--y,0) * 116cqw);filter:none}
 }
 @media (min-width:900px) and (min-height:600px){
 .ob-welcome{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto auto 1fr;padding:40px 8vw}
 .ob-welcome .ob-title{grid-area:2/1}.ob-welcome .ob-btn{grid-area:3/1;justify-self:center;margin-top:28px}
-.ob-welcome .ob-big{grid-area:1/2/5/3;height:78vh;margin:0}
+.ob-welcome .ob-big{grid-area:1/2/5/3;height:86vh;margin:0}
 .ob-login{flex-direction:row;gap:8vw}.ob-peek{height:60vh;margin:0}}
 @media (max-height:620px){.ob-peek{display:none}}
 @media (prefers-reduced-motion:reduce){.ob *{animation:none!important;transition:none!important}}
@@ -87,3 +87,19 @@
 @media (min-width:900px) and (min-height:600px){
 .ob .ob-login .ob-peek{--m:min(36vw,56vh);height:calc(var(--m) * 1.3)}
 }
+
+/* Dark mode support untuk onboarding & login */
+.dark .ob,.dark .ob .ob-slide{background:#12100E;color:#FAF5EE}
+.dark .ob-card{background:#1C1917;box-shadow:0 20px 50px #00000070;border:1px solid #3A3129}
+.dark .ob-brand span{background:#FAF5EE;color:#171412}
+.dark .ob-field input{background:#12100E;border-color:#3A3129;color:#FAF5EE}
+.dark .ob-dark{background:#FF993F;color:#171412}
+.dark .ob-alert,.dark .ob-info{background:#2D251D;color:#FAF5EE}
+.dark .ob-field small,.dark .ob-alert{color:#FF7B7B}
+.dark .ob-dots{background:#1C1917;border:1px solid #3A3129}
+.dark .ob-dots button::after{background:#4A3F35}
+.dark .ob-dots button[aria-current=true]::after{background:#FF993F}
+.ob-theme{position:fixed;top:calc(16px + env(safe-area-inset-top));left:16px;z-index:20;width:40px;height:40px;border-radius:12px;border:1px solid #eadfce;background:#fff;color:#171412;display:grid;place-items:center;box-shadow:0 4px 14px #0001;transition:transform .2s,background .2s}
+.ob-theme:hover{transform:translateY(-1px);background:#fff4e2}
+.dark .ob-theme{background:#1C1917;border-color:#3A3129;color:#FAF5EE}
+.dark .ob-theme:hover{background:#2D251D}

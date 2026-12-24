@@ -1,16 +1,18 @@
 export default {
+  darkMode: 'class',
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
       colors: {
-        bg: '#FFFBF5',
-        ink: '#171412',
-        mute: '#786D63',
+        bg: 'rgb(var(--c-bg) / <alpha-value>)',
+        card: 'rgb(var(--c-card) / <alpha-value>)',
+        ink: 'rgb(var(--c-ink) / <alpha-value>)',
+        mute: 'rgb(var(--c-mute) / <alpha-value>)',
         orange: '#FF993F',
-        cream: '#FFF4E2',
+        cream: 'rgb(var(--c-cream) / <alpha-value>)',
         gold: '#FEDA82',
         lime: '#D9F27C',
-        line: '#EADFCE',
+        line: 'rgb(var(--c-line) / <alpha-value>)',
         ok: '#68B684',
         warn: '#FF993F',
       },

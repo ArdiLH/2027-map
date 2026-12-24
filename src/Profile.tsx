@@ -1,8 +1,10 @@
 import { FormEvent, useState } from 'react'
 import { format, parseISO } from 'date-fns'
-import { Check, Sparkle } from 'lucide-react'
+import { Check, Moon, Sparkle, Sun } from 'lucide-react'
 import { useApp } from './store'
 import { supabase } from './supabase'
+import { useTheme } from './theme'
+import { useUI } from './ui'
 
 export const AVATAR_BGS = [
   { id: 'cream', hex: '#FFF4E2', label: 'Krem' },
@@ -133,17 +135,33 @@ export function AvatarIcon({ avatarId = 'lion', avatarBg = '#171412', size = 'md
 
 export default function Profile() {
   const { data, put, user, status } = useApp()
+  const { theme, toggle } = useTheme()
+  const { notify, confirm } = useUI()
   const current = data.profile ?? {}
   const [name, setName] = useState(current.name ?? '')
   const [bio, setBio] = useState(current.bio ?? '')
   const [avatarId, setAvatarId] = useState(current.avatarId ?? 'lion')
   const [avatarBg, setAvatarBg] = useState(current.avatarBg ?? '#FFF4E2')
   const [saved, setSaved] = useState(false)
+  const [newPwd, setNewPwd] = useState('')
+  const [pwdBusy, setPwdBusy] = useState(false)
 
   const save = (e: FormEvent) => {
     e.preventDefault()
     put({ profile: { name: name.trim(), bio: bio.trim(), avatarId, avatarBg } })
     setSaved(true)
+    notify('Profil berhasil diperbarui.')
+  }
+
+  const updatePwd = async (e: FormEvent) => {
+    e.preventDefault()
+    if (newPwd.length < 6) return notify('Kata sandi minimal 6 karakter.', 'err')
+    setPwdBusy(true)
+    const { error } = await supabase.auth.updateUser({ password: newPwd })
+    setPwdBusy(false)
+    if (error) return notify(error.message, 'err')
+    setNewPwd('')
+    notify('Kata sandi berhasil diperbarui.')
   }
 
   const joined = user.createdAt ? format(parseISO(user.createdAt), 'dd MMM yyyy') : '—'
@@ -264,14 +282,44 @@ export default function Profile() {
               <button type="submit" className="btn">
                 {saved ? 'Profil tersimpan ✓' : 'Simpan profil'}
               </button>
-              <button
-                type="button"
-                className="text-mute hover:text-ink underline text-sm"
-                onClick={() => (status === 'Tersimpan' || confirm('Perubahan terakhir belum tersimpan. Tetap keluar?')) && supabase.auth.signOut()}
-              >
-                Keluar dari akun
-              </button>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={toggle}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-bg px-3 py-2 text-xs font-semibold hover:bg-cream transition"
+                >
+                  {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
+                  {theme === 'dark' ? 'Mode Terang' : 'Mode Gelap'}
+                </button>
+                <button
+                  type="button"
+                  className="text-mute hover:text-ink underline text-sm"
+                  onClick={async () => {
+                    if (status === 'Tersimpan' || await confirm({ title: 'Keluar dari akun?', message: 'Perubahan terakhir belum tersimpan. Tetap keluar?', confirmLabel: 'Keluar', danger: true })) {
+                      supabase.auth.signOut()
+                    }
+                  }}
+                >
+                  Keluar dari akun
+                </button>
+              </div>
             </div>
+          </form>
+
+          <form onSubmit={updatePwd} className="pt-4 border-t border-line flex flex-col sm:flex-row gap-2 sm:items-end">
+            <label className="block space-y-1 flex-1">
+              <span className="meta">Ubah kata sandi</span>
+              <input
+                type="password"
+                className="inp"
+                placeholder="Kata sandi baru (min. 6 karakter)"
+                value={newPwd}
+                onChange={e => setNewPwd(e.target.value)}
+              />
+            </label>
+            <button type="submit" disabled={pwdBusy} className="rounded-xl border border-line bg-cream px-4 py-2 font-semibold hover:border-orange transition">
+              {pwdBusy ? 'Menyimpan…' : 'Perbarui sandi'}
+            </button>
           </form>
         </section>
       </div>

@@ -1,12 +1,15 @@
 import { useRef, useState } from 'react'
+import { Moon, Sun } from 'lucide-react'
 import Mascot from './Mascot'
 import LoginCard from './LoginCard'
+import { useTheme } from '../theme'
 import './onboarding.css'
 
 const Title = () => <header className="ob-title"><h1>Jadikan ini<br />Tahunmu</h1><p>Tahunmu, Tujuanmu, Perjalananmu</p></header>
 
 export default function Onboarding() {
   const [slide, setSlide] = useState(0)
+  const { theme, toggle } = useTheme()
   const start = useRef<{ x: number; y: number } | null>(null)
   const go = (n: number) => setSlide(Math.max(0, Math.min(2, n)))
 
@@ -19,6 +22,14 @@ export default function Onboarding() {
       start.current = null
     }}>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" />
+    <button
+      type="button"
+      onClick={toggle}
+      aria-label={theme === 'dark' ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'}
+      className="ob-theme"
+    >
+      {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+    </button>
     <div className="ob-track" style={{ transform: `translateX(-${slide * 100}%)` }}>
       <section className={`ob-slide ob-welcome ${slide === 0 ? 'on' : ''}`} onClick={() => go(1)}>
         <Title />

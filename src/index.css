@@ -1,16 +1,37 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
 @layer base{
+:root{
+  --c-bg:255 251 245;
+  --c-card:255 255 255;
+  --c-ink:23 20 18;
+  --c-mute:120 109 99;
+  --c-cream:255 244 226;
+  --c-line:234 223 206;
+  color-scheme:light;
+}
+.dark{
+  --c-bg:18 16 14;
+  --c-card:28 25 23;
+  --c-ink:250 245 238;
+  --c-mute:168 156 145;
+  --c-cream:45 37 29;
+  --c-line:58 49 41;
+  color-scheme:dark;
+}
 h1,h2,h3{@apply font-display}
 }
-body{@apply bg-bg text-ink font-sans text-sm antialiased}
+
+body{@apply bg-bg text-ink font-sans text-sm antialiased transition-colors duration-200}
+
 @layer components{
-.card{@apply bg-white border border-line rounded-2xl p-5 shadow-[0_2px_12px_rgba(122,59,0,0.04)]}
-.inp{@apply w-full min-w-0 border border-line rounded-xl px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-orange/40 focus:border-orange transition}
-.btn{@apply bg-ink text-white rounded-xl px-4 py-2 font-semibold hover:opacity-90 transition}
-.tag{@apply inline-block font-mono text-[10px] uppercase rounded px-2 py-1 bg-cream text-ink}
+.card{@apply bg-card border border-line rounded-2xl p-5 shadow-[0_2px_12px_rgba(122,59,0,0.04)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.35)]}
+.inp{@apply w-full min-w-0 border border-line rounded-xl px-3 py-2 bg-card text-ink placeholder:text-mute/70 focus:outline-none focus:ring-2 focus:ring-orange/40 focus:border-orange transition}
+.btn{@apply bg-ink text-bg rounded-xl px-4 py-2 font-semibold hover:opacity-90 transition disabled:opacity-50}
+.tag{@apply inline-block font-mono text-[10px] uppercase rounded px-2 py-1 bg-cream text-ink border border-line/60}
 .meta{@apply font-mono text-[11px] uppercase tracking-wider text-mute}
 .h2{@apply font-display text-xl font-bold tracking-tight}
-.box{@apply w-7 h-7 shrink-0 rounded-md grid place-items-center}
+.box{@apply w-7 h-7 shrink-0 rounded-md grid place-items-center transition}
 }

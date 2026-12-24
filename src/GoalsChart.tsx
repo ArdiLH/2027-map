@@ -67,14 +67,14 @@ export default function GoalsChart({ goals, selectedId, onSelect, translateCateg
           <button
             type="button"
             onClick={() => setMode('goal')}
-            className={`rounded-lg px-3 py-1 transition ${mode === 'goal' ? 'bg-ink text-white' : 'text-mute hover:text-ink'}`}
+            className={`rounded-lg px-3 py-1 transition ${mode === 'goal' ? 'bg-ink text-bg' : 'text-mute hover:text-ink'}`}
           >
             Per Target
           </button>
           <button
             type="button"
             onClick={() => setMode('category')}
-            className={`rounded-lg px-3 py-1 transition ${mode === 'category' ? 'bg-ink text-white' : 'text-mute hover:text-ink'}`}
+            className={`rounded-lg px-3 py-1 transition ${mode === 'category' ? 'bg-ink text-bg' : 'text-mute hover:text-ink'}`}
           >
             Per Kategori
           </button>
@@ -86,7 +86,7 @@ export default function GoalsChart({ goals, selectedId, onSelect, translateCateg
         <div className="lg:col-span-4 flex sm:flex-row lg:flex-col xl:flex-row items-center gap-5 bg-bg rounded-2xl border border-line p-4">
           <div className="relative w-28 h-28 shrink-0">
             <svg viewBox="0 0 112 112" className="w-full h-full -rotate-90" aria-label={`Progres keseluruhan ${overallPct}%`}>
-              <circle cx="56" cy="56" r={radius} fill="none" stroke="#EADFCE" strokeWidth="12" />
+              <circle cx="56" cy="56" r={radius} fill="none" stroke="rgb(var(--c-line))" strokeWidth="12" />
               <circle
                 cx="56"
                 cy="56"
