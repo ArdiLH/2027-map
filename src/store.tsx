@@ -7,7 +7,9 @@ export type Goal = { id: string; title: string; steps: Step[]; category?: string
 export type Habit = { id: string; name: string; desc?: string; dates: string[] }
 export type Note = { date: string; text: string; mood?: string }
 export type Item = { id: string; date: string; title: string; category: string; time?: string; desc?: string; done?: boolean }
-type Data = { goals: Goal[]; habits: Habit[]; notes: Note[]; plan: Item[]; wins: Item[] }
+export type Profile = { name?: string; bio?: string; avatarId?: string; avatarBg?: string }
+export type UserInfo = { id: string; email: string; createdAt?: string }
+type Data = { goals: Goal[]; habits: Habit[]; notes: Note[]; plan: Item[]; wins: Item[]; profile?: Profile }
 
 const KEY = 'life-map-2027'
 const empty: Data = { goals: [], habits: [], notes: [], plan: [], wins: [] }
@@ -24,9 +26,9 @@ export const streak = (h: Habit) => {
   return n
 }
 
-const Ctx = createContext<{ data: Data; put: (p: Partial<Data>) => void; status: string }>(null!)
+const Ctx = createContext<{ data: Data; put: (p: Partial<Data>) => void; status: string; user: UserInfo }>(null!)
 export const useApp = () => useContext(Ctx)
-export function Provider({ userId, children }: { userId: string; children: ReactNode }) {
+export function Provider({ userId, userEmail = '', createdAt = '', children }: { userId: string; userEmail?: string; createdAt?: string; children: ReactNode }) {
   const [data, setData] = useState<Data | null>(null)
   const [error, setError] = useState('')
   const [status, setStatus] = useState('Tersimpan')
@@ -74,7 +76,7 @@ export function Provider({ userId, children }: { userId: string; children: React
   if (error) return <p className="p-8">Gagal memuat data: {error}. Muat ulang halaman.</p>
   if (!data) return <p className="p-8">Memuat data…</p>
   const put = (p: Partial<Data>) => { setData(d => ({ ...d!, ...p })); setVersion(v => v + 1) }
-  return <Ctx.Provider value={{ data, put, status }}>{children}</Ctx.Provider>
+  return <Ctx.Provider value={{ data, put, status, user: { id: userId, email: userEmail, createdAt } }}>{children}</Ctx.Provider>
 }
 
 export const sample = (): Data => {

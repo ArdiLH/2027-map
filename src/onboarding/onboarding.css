@@ -58,7 +58,7 @@
 .ob-welcome .ob-btn{display:none}
 .ob-welcome .ob-big{position:absolute;inset:0;height:100%;margin:0;display:block}
 .ob-welcome .ob-big:hover{transform:none}
-.ob-welcome .ob-float{position:absolute;width:calc(var(--w,1) * 128cqw);max-width:none;height:auto;left:calc(50% - var(--w,1) * var(--x,.5) * 128cqw);top:calc(40% - var(--w,1) * var(--y,0) * 128cqw);filter:none}
+.ob-welcome .ob-float{position:absolute;width:calc(var(--w,1) * 84cqw);max-width:none;height:auto;left:calc(50% - var(--w,1) * var(--x,.5) * 84cqw);top:calc(37% - var(--w,1) * var(--y,0) * 84cqw);filter:none}
 }
 @media (min-width:900px) and (min-height:600px){
 .ob-welcome{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto auto 1fr;padding:40px 8vw}

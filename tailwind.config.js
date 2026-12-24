@@ -1,1 +1,24 @@
-export default {content:['./index.html','./src/**/*.{ts,tsx}'],theme:{extend:{colors:{bg:'#F7F6F2',ink:'#171717',mute:'#777777',lav:'#C8B6F0',lav2:'#EDE5FA',lime:'#D5F078',line:'#E5E3DE',ok:'#79B99B',warn:'#E8B76A'},fontFamily:{sans:['"Inter"','sans-serif'],mono:['"JetBrains Mono"','monospace']}}}}
+export default {
+  content: ['./index.html', './src/**/*.{ts,tsx}'],
+  theme: {
+    extend: {
+      colors: {
+        bg: '#FFFBF5',
+        ink: '#171412',
+        mute: '#786D63',
+        orange: '#FF993F',
+        cream: '#FFF4E2',
+        gold: '#FEDA82',
+        lime: '#D9F27C',
+        line: '#EADFCE',
+        ok: '#68B684',
+        warn: '#FF993F',
+      },
+      fontFamily: {
+        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+        display: ['"Bricolage Grotesque"', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'monospace'],
+      },
+    },
+  },
+}

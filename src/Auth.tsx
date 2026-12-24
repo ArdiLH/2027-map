@@ -12,5 +12,5 @@ export default function Auth({ children }: { children: ReactNode }) {
   }, [])
   if (session === undefined) return <p className="p-8">Memuat…</p>
   if (!session) return <Onboarding />
-  return <Provider key={session.user.id} userId={session.user.id}>{children}</Provider>
+  return <Provider key={session.user.id} userId={session.user.id} userEmail={session.user.email ?? ''} createdAt={session.user.created_at ?? ''}>{children}</Provider>
 }

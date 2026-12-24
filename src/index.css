@@ -1,13 +1,16 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-body{@apply bg-bg text-ink font-sans text-sm}
+@layer base{
+h1,h2,h3{@apply font-display}
+}
+body{@apply bg-bg text-ink font-sans text-sm antialiased}
 @layer components{
-.card{@apply bg-white border border-line rounded-2xl p-5}
-.inp{@apply w-full min-w-0 border border-line rounded-lg px-3 py-2 bg-white}
-.btn{@apply bg-ink text-white rounded-lg px-4 py-2 font-semibold}
-.tag{@apply inline-block font-mono text-[10px] uppercase rounded px-2 py-1 bg-lav2}
+.card{@apply bg-white border border-line rounded-2xl p-5 shadow-[0_2px_12px_rgba(122,59,0,0.04)]}
+.inp{@apply w-full min-w-0 border border-line rounded-xl px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-orange/40 focus:border-orange transition}
+.btn{@apply bg-ink text-white rounded-xl px-4 py-2 font-semibold hover:opacity-90 transition}
+.tag{@apply inline-block font-mono text-[10px] uppercase rounded px-2 py-1 bg-cream text-ink}
 .meta{@apply font-mono text-[11px] uppercase tracking-wider text-mute}
-.h2{@apply text-xl font-bold tracking-tight}
+.h2{@apply font-display text-xl font-bold tracking-tight}
 .box{@apply w-7 h-7 shrink-0 rounded-md grid place-items-center}
 }
