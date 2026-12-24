@@ -1,0 +1,82 @@
+.ob{position:fixed;inset:0;overflow:hidden;background:#fff;color:#171412;font-family:'Bricolage Grotesque',system-ui,sans-serif;touch-action:pan-y}
+.ob-track{display:flex;height:100%;transition:transform .6s cubic-bezier(.22,1,.36,1)}
+.ob-slide{flex:0 0 100%;height:100%;overflow:hidden auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.5vh;padding:24px 20px 56px;visibility:hidden;transition:visibility 0s .6s}
+.ob-slide.on{visibility:visible;transition:none}
+.ob-welcome{justify-content:flex-start;padding-top:12vh;padding-bottom:0;overflow:hidden;background:radial-gradient(90% 32% at 50% 0,#FF993F,#FEDA82 45%,transparent 100%)}
+.ob-login{background:radial-gradient(120% 55% at 50% 100%,#FF993F,#FEDA82 55%,#fff 100%);justify-content:safe center;gap:0}
+.ob-journey{background:radial-gradient(80% 45% at 50% 55%,#fff3d6,#fff 70%)}
+.ob-title{text-align:center}
+.ob-title h1{font-size:clamp(2.6rem,min(11vw,9vh),5.5rem);font-weight:800;line-height:.98;letter-spacing:-.03em}
+.ob-title p{margin-top:10px;font-weight:600}
+.ob-mascot{transition:transform .35s cubic-bezier(.34,1.56,.64,1);display:flex;justify-content:center}
+.ob-mascot:hover{transform:scale(1.05)}
+.ob-look{transition:transform .25s ease-out;height:100%}
+.ob-float{height:100%;width:auto;max-width:100%;object-fit:contain;animation:ob-float 3s ease-in-out infinite;will-change:transform}
+.ob-big{height:58vh;margin-top:auto;flex-shrink:0;transform-origin:bottom}
+.ob-big .ob-float{filter:drop-shadow(0 16px 24px #a3500026)}
+.ob-peek{height:min(26vh,230px);flex-shrink:0;margin-bottom:-26px;position:relative;z-index:0}
+.ob-stand{height:min(42vh,420px);flex-shrink:0}
+.ob-card{position:relative;z-index:1;width:min(100%,420px);background:#fff;border-radius:28px;padding:24px;box-shadow:0 20px 50px #7a3b0026;display:flex;flex-direction:column;gap:12px;animation:ob-card 5s ease-in-out infinite}
+.ob-card:hover,.ob-card:focus-within{animation-play-state:paused}
+.ob-brand{display:flex;align-items:center;gap:10px;font-weight:800}
+.ob-brand span{width:36px;height:36px;border-radius:10px;background:#171412;color:#d9f27c;display:grid;place-items:center}
+.ob-card h2{font-size:1.8rem;font-weight:800}
+.ob-field{display:flex;flex-direction:column;gap:4px;font-size:.85rem}
+.ob-field input{height:46px;border:1px solid #eadfce;border-radius:14px;padding:0 14px;font-size:16px}
+.ob-field input:focus{outline:3px solid #FF993F66;border-color:#FF993F}
+.ob-field input[aria-invalid=true]{border-color:#c62828}
+.ob-field small,.ob-alert{color:#c62828}
+.ob-alert,.ob-info{background:#fff4e2;border-radius:12px;padding:8px 12px;font-size:.85rem}
+.ob-btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 32px;border-radius:999px;font-weight:700;flex-shrink:0;transition:transform .2s,box-shadow .2s}
+.ob-btn:hover:enabled{transform:translateY(-3px);box-shadow:0 12px 24px #a3500040}
+.ob-btn:active:enabled{transform:scale(.96)}
+.ob-btn:disabled{opacity:.7}
+.ob-dark{background:#171412;color:#fff;border-radius:14px}
+.ob-orange{background:#FF993F;color:#171412}
+.ob-switch{text-align:center;font-size:.85rem}
+.ob-switch button{font-weight:800;background:linear-gradient(#FF993F,#FF993F) left bottom/0 2px no-repeat;transition:background-size .3s}
+.ob-switch button:hover,.ob-switch button:focus-visible{background-size:100% 2px}
+.ob-spin{width:16px;height:16px;border:2px solid #fff6;border-top-color:#fff;border-radius:50%;animation:ob-spin .7s linear infinite}
+.ob-dots{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;translate:-50%;display:flex;background:#fff;border-radius:99px;padding:2px 6px;box-shadow:0 4px 14px #0001}
+.ob-dots button{width:24px;height:24px;display:grid;place-items:center}
+.ob-dots button::after{content:'';width:8px;height:8px;border-radius:99px;background:#d9d3cc;transition:width .3s,background .3s}
+.ob-dots button[aria-current=true]::after{width:20px;background:#171412}
+.ob-welcome.on{animation:ob-rise .9s cubic-bezier(.34,1.45,.64,1) both}
+.on .ob-title h1{animation:ob-in .6s .25s both}
+.on .ob-title p{animation:ob-in .6s .5s both}
+@keyframes ob-rise{from{transform:translateY(100%)}}
+@keyframes ob-in{from{opacity:0;transform:translateY(18px)}}
+@keyframes ob-float{0%,100%{transform:translateY(0) scale(1)}45%{transform:translateY(-12px) scale(1.01)}80%{transform:translateY(2px) scale(1.02,.98)}}
+@keyframes ob-card{50%{transform:translateY(-5px)}}
+@keyframes ob-spin{to{transform:rotate(360deg)}}
+@media (max-width:899px){
+.ob-welcome{container-type:size;position:relative;display:block;padding:0;cursor:pointer;background:#fff}
+.ob-welcome::before{content:'';position:absolute;left:-20%;right:-20%;top:-12%;height:28%;background:linear-gradient(100deg,#ee5a24,#e28a06);filter:blur(36px)}
+.ob-welcome .ob-title{position:relative;z-index:1;text-align:left;width:max-content;margin:0 auto;padding-top:13cqh}
+.ob-welcome .ob-title h1{font-size:min(13cqw,8cqh)}
+.ob-welcome .ob-title p{margin-top:8px;font-size:min(4.2cqw,2.4cqh)}
+.ob-welcome .ob-btn{display:none}
+.ob-welcome .ob-big{position:absolute;inset:0;height:100%;margin:0;display:block}
+.ob-welcome .ob-big:hover{transform:none}
+.ob-welcome .ob-float{position:absolute;width:calc(var(--w,1) * 128cqw);max-width:none;height:auto;left:calc(50% - var(--w,1) * var(--x,.5) * 128cqw);top:calc(40% - var(--w,1) * var(--y,0) * 128cqw);filter:none}
+}
+@media (min-width:900px) and (min-height:600px){
+.ob-welcome{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto auto 1fr;padding:40px 8vw}
+.ob-welcome .ob-title{grid-area:2/1}.ob-welcome .ob-btn{grid-area:3/1;justify-self:center;margin-top:28px}
+.ob-welcome .ob-big{grid-area:1/2/5/3;height:78vh;margin:0}
+.ob-login{flex-direction:row;gap:8vw}.ob-peek{height:60vh;margin:0}}
+@media (max-height:620px){.ob-peek{display:none}}
+@media (prefers-reduced-motion:reduce){.ob *{animation:none!important;transition:none!important}}
+
+/* Latar polos di semua slide */
+.ob .ob-slide{background:#fff}
+.ob .ob-welcome::before{display:none}
+.ob .ob-big .ob-float{filter:none}
+/* Tulisan lebih besar, khusus desktop */
+@media (min-width:900px) and (min-height:600px){
+.ob .ob-title h1{font-size:min(8.2vw,16vh)}
+.ob .ob-title p{margin-top:20px;font-size:min(2vw,3.6vh)}
+.ob .ob-welcome .ob-btn{min-height:64px;padding:0 48px;font-size:1.3rem}
+.ob .ob-journey .ob-title h1{font-size:min(7vw,11vh)}
+.ob .ob-journey .ob-title p{margin-top:12px;font-size:min(1.7vw,2.8vh)}
+}
