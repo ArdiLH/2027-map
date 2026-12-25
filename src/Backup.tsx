@@ -42,7 +42,7 @@ export default function Backup() {
   }
 
   const style = 'inline-flex items-center gap-2 rounded-xl border border-line bg-cream px-4 py-2 font-semibold hover:border-orange transition cursor-pointer'
-  return <section className="card space-y-3">
+  return <section className="card space-y-3 lg:col-span-12">
     <h2 className="h2">Cadangan data</h2>
     <p className="text-mute">Simpan semua tujuan, rencana, kebiasaan, pencapaian, refleksi, dan profil ke satu file, atau pulihkan dari file itu.</p>
     <div className="flex flex-wrap gap-2">
