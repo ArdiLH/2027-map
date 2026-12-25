@@ -94,21 +94,62 @@
 }
 
 /* Leo SVG interaktif */
-.leo-root{display:flex;justify-content:center;align-items:center}
-.leo-btn{background:none;border:0;padding:0;cursor:pointer;display:block;width:100%;height:100%;border-radius:24px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.leo-btn:focus-visible{outline:3px solid #FF993F;outline-offset:4px}
-.leo-stage{position:relative;display:block;width:100%;aspect-ratio:226 / 240;transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
-@media (hover:hover) and (pointer:fine){
-.leo-btn:hover .leo-stage{transform:scale(1.05)}
+.leo-root{display:flex;justify-content:center;--lx:0;--ly:0}
+.leo-btn{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.leo-btn:focus-visible{outline:3px solid #FF993F;outline-offset:4px;border-radius:24px}
+.leo{display:block;width:100%;height:auto;overflow:visible;transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+.leo-btn:active .leo{transform:scale(.96)}
+@media (hover:hover){.leo-btn:hover .leo{transform:scale(1.03)}}
+.leo g,.leo .leo-shadow,.leo .leo-o,.leo .leo-spark{transform-box:view-box}
+.leo-all{transform-origin:110px 230px;animation:leo-breathe 3.2s ease-in-out infinite}
+.leo-head{transform-origin:110px 160px;transform:translate(calc(var(--lx) * 3px),calc(var(--ly) * 2px)) rotate(calc(var(--lx) * 4deg));transition:transform .35s ease-out}
+.leo-tail{transform-origin:138px 198px;animation:leo-tail 1.8s ease-in-out infinite}
+.leo-ear-l{transform-origin:55px 52px;animation:leo-ear 4.5s ease-in-out infinite}
+.leo-ear-r{transform-origin:165px 52px;animation:leo-ear 4.5s .2s ease-in-out infinite reverse}
+.leo-look{transform:translate(calc(var(--lx) * 4px),calc(var(--ly) * 3px));transition:transform .15s ease-out}
+.leo-eyes{transform-origin:110px 86px;animation:leo-blink 3.6s infinite}
+.leo-arm-l{transform-origin:75px 150px;transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
+.leo-arm-r{transform-origin:145px 150px;transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
+.leo-wave{transform-origin:145px 150px;opacity:0;pointer-events:none}
+.leo-o,.leo-spark{opacity:0}
+.lambai .leo-back{visibility:hidden}
+.lambai .leo-wave{opacity:1;animation:leo-wave 1.8s ease-in-out both}
+.lambai .leo-head{rotate:-3deg}
+.lompat .leo-all{animation:leo-jump 1.3s cubic-bezier(.3,.7,.4,1) both}
+.lompat .leo-shadow{transform-origin:110px 232px;animation:leo-shadow 1.3s both}
+.lompat .leo-arm-l,.kaget .leo-arm-l{transform:rotate(65deg) scale(1.15)}
+.lompat .leo-arm-r,.kaget .leo-arm-r{transform:rotate(-65deg) scale(1.15)}
+.lompat .leo-spark{animation:leo-spark 1.3s both;transform-origin:110px 80px}
+.kaget .leo-all{animation:leo-shake .5s ease-in-out both}
+.kaget .leo-o{opacity:1}
+.kaget .leo-mouth{opacity:0}
+.kaget .leo-face{transform-origin:110px 90px;transform:scale(1.08)}
+@keyframes leo-breathe{50%{transform:translateY(-3px) scale(.995,1.02)}}
+@keyframes leo-tail{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(13deg)}}
+@keyframes leo-ear{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-10deg)}90%{transform:rotate(6deg)}}
+@keyframes leo-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+@keyframes leo-wave{0%{transform:rotate(0)}20%{transform:rotate(-135deg) scale(1.45)}35%,65%{transform:rotate(-105deg) scale(1.45)}50%,80%{transform:rotate(-138deg) scale(1.45)}100%{transform:rotate(0)}}
+@keyframes leo-jump{0%{transform:none}15%{transform:scale(1.08,.88)}45%{transform:translateY(-34px) scale(.95,1.07)}70%{transform:translateY(0) scale(1.09,.9)}85%{transform:translateY(-6px)}100%{transform:none}}
+@keyframes leo-shadow{45%{transform:scale(.65);opacity:.07}}
+@keyframes leo-spark{0%{opacity:0;transform:scale(.6)}45%{opacity:1;transform:scale(1.05)}100%{opacity:0;transform:scale(1.2)}}
+@keyframes leo-shake{20%{transform:translate(-4px,-8px)}40%{transform:translate(4px,-6px)}60%{transform:translate(-3px,-3px)}80%{transform:translate(2px,0)}}
+
+/* Ukuran maskot */
+.ob .ob-login .ob-peek{--p:min(66vw,34vh,270px);width:var(--p);margin:0 0 calc(var(--p) * -.38)}
+@media (max-width:899px){
+.ob .ob-welcome .ob-big{--s:min(145cqw,88cqh);position:absolute;width:var(--s);height:auto;left:calc(50cqw - var(--s) * .487);top:calc(40cqh - var(--s) * .035);transform:none}
+.ob .ob-welcome .leo-btn:hover .leo{transform:none}
 }
-.leo-btn:active .leo-stage{transform:scale(.97)}
-.leo-pose{position:absolute;inset:0;width:100%;height:100%;opacity:0;transform:scale(.97);transition:opacity .26s ease,transform .28s cubic-bezier(.22,1,.36,1);pointer-events:none}
-.leo-pose.is-on{opacity:1;transform:scale(1)}
-.leo-pose.is-on[data-pose="lompat"]{transform:translateY(-6px) scale(1.02)}
-.leo-breathe{animation:leo-breathe 3.4s ease-in-out infinite;transform-origin:bottom center}
-.leo-eyes{transform-box:fill-box;transform-origin:center;animation:leo-blink 4s ease-in-out infinite}
-@keyframes leo-breathe{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-3px) scaleY(1.015)}}
-@keyframes leo-blink{0%,91%,100%{transform:scaleY(1)}94%{transform:scaleY(.08)}97%{transform:scaleY(1)}}
+@media (min-width:900px) and (min-height:600px){.ob .ob-login .ob-peek{width:min(34vw,62vh);margin:0}}
+
+/* Masuk halus dengan pantulan */
+.ob .ob-welcome.on{animation:none}
+.ob .on .ob-title h1{animation:leo-in .9s .15s cubic-bezier(.22,1.3,.36,1) both}
+.ob .on .ob-title p{animation:leo-in .9s .35s cubic-bezier(.22,1.3,.36,1) both}
+.ob .on .leo-btn{animation:leo-rise 1.1s cubic-bezier(.22,1.25,.36,1) both}
+@keyframes leo-in{from{opacity:0;transform:translateY(32px)}}
+@keyframes leo-rise{from{opacity:0;transform:translateY(90px) scale(.9)}}
+@media (prefers-reduced-motion:reduce){.ob .leo,.ob .leo *{animation:none!important;transition:none!important}.ob .lambai .leo-wave{opacity:0}.ob .lambai .leo-back{visibility:visible}}
 
 /* Dark mode support untuk onboarding & login */
 .dark .ob,.dark .ob .ob-slide{background:#12100E;color:#FAF5EE}
