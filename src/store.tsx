@@ -26,6 +26,15 @@ export const streak = (h: Habit) => {
   return n
 }
 
+// Salinan di HP per akun, dipakai saat offline
+const cacheKey = (id: string) => `leovia-cache-${id}`
+const readCache = (id: string): { data: Data; pending: boolean } | null => {
+  try { return JSON.parse(localStorage.getItem(cacheKey(id)) || 'null') } catch { return null }
+}
+const writeCache = (id: string, data: Data, pending: boolean) => {
+  try { localStorage.setItem(cacheKey(id), JSON.stringify({ data, pending })) } catch { /* penuh atau diblokir */ }
+}
+
 const Ctx = createContext<{ data: Data; put: (p: Partial<Data>) => void; status: string; user: UserInfo }>(null!)
 export const useApp = () => useContext(Ctx)
 export function Provider({ userId, userEmail = '', createdAt = '', children }: { userId: string; userEmail?: string; createdAt?: string; children: ReactNode }) {
@@ -43,31 +52,46 @@ export function Provider({ userId, userEmail = '', createdAt = '', children }: {
 
   useEffect(() => {
     (async () => {
+      const cached = readCache(userId)
+      // Ada perubahan offline yang belum terkirim: pakai itu, lalu kirim
+      if (cached?.pending) { setData({ ...empty, ...cached.data }); setVersion(1); return }
+      if (cached && !navigator.onLine) return setData({ ...empty, ...cached.data })
       const { data: row, error } = await supabase.from('life_data').select('data').eq('user_id', userId).maybeSingle()
-      if (error) return setError(error.message)
-      if (row) return setData({ ...empty, ...row.data })
+      if (error) return cached ? setData({ ...empty, ...cached.data }) : setError(error.message)
+      if (row) { writeCache(userId, row.data, false); return setData({ ...empty, ...row.data }) }
       // Akun baru: pindahkan data lama di browser ini ke akun, sekali saja
       const old = local()
       if (old && await save(old)) localStorage.removeItem(KEY)
+      writeCache(userId, old ?? empty, false)
       setData(old ?? empty)
     })()
+  }, [])
+
+  // Saat internet kembali, kirim ulang perubahan yang tertunda
+  useEffect(() => {
+    const retry = () => { if (readCache(userId)?.pending) setVersion(v => v + 1) }
+    addEventListener('online', retry)
+    return () => removeEventListener('online', retry)
   }, [])
 
   useEffect(() => {
     if (!data || !version) return
     latest.current = version
+    writeCache(userId, data, true)
     setStatus('Menyimpan…')
     const timer = setTimeout(() => {
       queue.current = queue.current.then(async () => {
-        const ok = await save(data)
-        if (latest.current === version) setStatus(ok ? 'Tersimpan' : 'Gagal menyimpan')
+        const ok = navigator.onLine && await save(data)
+        if (latest.current !== version) return
+        if (ok) writeCache(userId, data, false)
+        setStatus(ok ? 'Tersimpan' : navigator.onLine ? 'Gagal menyimpan' : 'Offline · di HP')
       })
     }, 600)
     return () => clearTimeout(timer)
   }, [version])
 
   useEffect(() => {
-    if (status === 'Tersimpan') return
+    if (status !== 'Menyimpan…' && status !== 'Gagal menyimpan') return
     const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = '' }
     addEventListener('beforeunload', warn)
     return () => removeEventListener('beforeunload', warn)

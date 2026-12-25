@@ -48,6 +48,13 @@ function ResetPasswordCard({ onDone }: { onDone: () => void }) {
   )
 }
 
+// Akun terakhir, agar aplikasi tetap bisa dibuka saat offline
+const LAST = 'leovia-last-user'
+type LastUser = { id: string; email: string; createdAt: string }
+const lastUser = (): LastUser | null => {
+  try { return JSON.parse(localStorage.getItem(LAST) || 'null') } catch { return null }
+}
+
 export default function Auth({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null | undefined>(undefined)
   const [recovery, setRecovery] = useState(false)
@@ -55,11 +62,23 @@ export default function Auth({ children }: { children: ReactNode }) {
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event, s) => {
       if (event === 'PASSWORD_RECOVERY') setRecovery(true)
+      try {
+        if (s) localStorage.setItem(LAST, JSON.stringify({ id: s.user.id, email: s.user.email ?? '', createdAt: s.user.created_at ?? '' }))
+        if (event === 'SIGNED_OUT') {
+          const id = lastUser()?.id
+          // data yang belum terkirim tetap disimpan sampai akun ini masuk lagi
+          if (id && !JSON.parse(localStorage.getItem(`leovia-cache-${id}`) || 'null')?.pending) localStorage.removeItem(`leovia-cache-${id}`)
+          localStorage.removeItem(LAST)
+        }
+      } catch { /* penyimpanan diblokir */ }
       setSession(s)
     })
     return () => data.subscription.unsubscribe()
   }, [])
 
+  // Offline: jangan menunggu server, buka dengan akun terakhir
+  const offline = !session && !navigator.onLine ? lastUser() : null
+  if (offline) return <Provider key={offline.id} userId={offline.id} userEmail={offline.email} createdAt={offline.createdAt}>{children}</Provider>
   if (session === undefined) return <p className="p-8">Memuat…</p>
   if (recovery && session) return <ResetPasswordCard onDone={() => setRecovery(false)} />
   if (!session) return <Onboarding />
