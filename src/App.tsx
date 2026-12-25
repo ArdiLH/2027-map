@@ -1,3 +1,6 @@
+import { CountUp } from './fx'
+import Journey from './Journey'
+import GoalStack from './GoalStack'
 import Brand from './Brand'
 import Support from './Support'
 import { FormEvent, ReactNode, useState } from 'react'
@@ -172,7 +175,8 @@ function Overview() {
       </svg>
     </section>
     <div className="flex justify-between items-end"><h2 className="h2">Sekilas tahun ini</h2><span className="meta">Minggu {getISOWeek(new Date())}</span></div>
-    <div className="grid md:grid-cols-3 gap-4">{stats.map(([l, v, s, p, c]) => <div key={l} className="card space-y-3"><p className="meta">{l}</p><div className="flex justify-between items-end"><b className="text-4xl font-display">{v}</b><span className="text-mute text-xs">{s}</span></div><Bar v={p} c={c} /></div>)}</div>
+    <div className="grid md:grid-cols-3 gap-4">{stats.map(([l, v, sub, p, c], i) => <div key={l} className="card fx-stat space-y-3" style={{ animationDelay: `${i * 120}ms` }}><p className="meta">{l}</p><div className="flex justify-between items-end"><b className="text-4xl font-display"><CountUp to={parseInt(String(v))} suffix={String(v).endsWith('%') ? '%' : ''} /></b><span className="text-mute text-xs">{sub}</span></div><Bar v={p} c={c} /></div>)}</div>
+    <Journey />
     <div className="grid lg:grid-cols-5 gap-4">
       <div className="card lg:col-span-3"><div className="flex justify-between"><h2 className="h2">Rencana hari ini</h2><Link to="/planner" className="font-semibold text-orange hover:underline">Buka rencana</Link></div>
         {today.map(p => <div key={p.id} className="flex gap-3 items-center py-3 border-t border-line mt-1"><span className="meta w-12">{p.time}</span><span className="flex-1 font-medium">{p.title}</span><span className="tag">{t(p.category)}</span></div>)}
@@ -199,7 +203,7 @@ function Goals() {
 
   return <>
     <Head title="Tujuan 2027." sub="Tentukan arah, lalu jalani selangkah demi selangkah." badge={`${goals.filter(complete).length} dari ${goals.length} selesai`} />
-    <GoalsChart goals={goals} selectedId={g?.id} onSelect={setSel} translateCategory={t} />
+    <GoalsChart goals={goals} selectedId={g?.id} onSelect={id => { setSel(id); document.getElementById(`goal-${id}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }} translateCategory={t} />
     <div className="flex flex-wrap gap-2 justify-end">
       <h2 className="h2 mr-auto">Tujuanmu</h2>
       {['All goals', 'In progress', 'Complete'].map(f => (
@@ -208,48 +212,28 @@ function Goals() {
         </button>
       ))}
     </div>
-    <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-3">
-      {list.map(x => {
-        const range = formatRange(x.startDate, x.endDate)
-        return (
-          <button key={x.id} onClick={() => setSel(x.id)} className={`card text-left flex flex-col gap-3 transition ${x.id === g?.id ? '!border-orange ring-2 ring-orange/30' : 'hover:border-orange/50'}`}>
-            <div className="flex items-center justify-between gap-2 w-full">
-              <span className="tag">{t(x.category || 'Goal')}</span>
-              {range && <span className="meta !text-[10px] truncate">{range}</span>}
-            </div>
-            <b className="text-base font-display">{x.title}</b>
-            <span className="text-mute flex-1">{x.desc}</span>
-            <Bar v={progress(x)} c={complete(x) ? 'bg-ok' : 'bg-orange'} />
-            <span className="text-xs text-mute">{x.steps.filter(s => s.done).length} dari {x.steps.length} langkah</span>
-          </button>
-        )
-      })}
-    </div>
-    {!g && <Empty>Belum ada tujuan di sini. Tambahkan lewat “Tujuan baru”.</Empty>}
-    {g && (
-      <div className="card">
-        <div className="flex justify-between items-start gap-3 border-b border-line pb-3 mb-2">
-          <div>
-            <h2 className="h2">{g.title}</h2>
-            {(g.startDate || g.endDate) && <p className="meta mt-1">{formatRange(g.startDate, g.endDate)}</p>}
-          </div>
-          <div className="flex items-center gap-1">
-            <EditBtn label="Edit tujuan" on={() => setEditGoal(g)} />
-            <Del item={`tujuan "${g.title}"`} on={() => put({ goals: goals.filter(x => x.id !== g.id) })} />
-          </div>
-        </div>
+    <GoalStack goals={list} label={t} range={x => formatRange(x.startDate, x.endDate)}
+      actions={g => <>
+        <EditBtn label="Edit tujuan" on={() => setEditGoal(g)} />
+        <Del item={`tujuan "${g.title}"`} on={() => put({ goals: goals.filter(x => x.id !== g.id) })} />
+      </>}
+      steps={(g, celebrate) => <>
         {g.steps.map(s => (
           <div key={s.id} className="flex items-center gap-2 sm:gap-3 py-1.5">
-            <Tick label={s.text} on={s.done} click={() => edit({ ...g, steps: g.steps.map(x => x.id === s.id ? { ...x, done: !x.done } : x) })} />
+            <Tick label={s.text} on={s.done} click={() => {
+              const next = { ...g, steps: g.steps.map(x => x.id === s.id ? { ...x, done: !x.done } : x) }
+              edit(next)
+              if (complete(next)) celebrate()
+            }} />
             <span className={`flex-1 ${s.done ? 'line-through text-mute' : ''}`}>{s.text}</span>
             <span className="meta hidden sm:inline">{formatRange(s.startDate, s.due)}</span>
-            <EditBtn label="Edit langkah" on={() => setEditStep(s)} />
+            <EditBtn label="Edit langkah" on={() => { setSel(g.id); setEditStep(s) }} />
             <Del item={`langkah "${s.text}"`} on={() => edit({ ...g, steps: g.steps.filter(x => x.id !== s.id) })} />
           </div>
         ))}
-        <button className="font-semibold text-orange hover:underline mt-3" onClick={() => setStepModal(true)}>+ Tambah langkah</button>
-      </div>
-    )}
+        <button className="font-semibold text-orange hover:underline mt-3" onClick={() => { setSel(g.id); setStepModal(true) }}>+ Tambah langkah</button>
+      </>} />
+    {!g && <Empty>Belum ada tujuan di sini. Tambahkan lewat “Tujuan baru”.</Empty>}
     {stepModal && g && (
       <Form
         title="Tambah langkah"

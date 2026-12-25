@@ -38,3 +38,27 @@ body{@apply bg-bg text-ink font-sans text-sm antialiased transition-colors durat
 .support-pop{animation:support-pop .5s cubic-bezier(.34,1.56,.64,1) both}
 @keyframes support-pop{from{opacity:0;transform:translateY(60px) scale(.8)}}
 @media (prefers-reduced-motion:reduce){.support-pop{animation:none}}
+/* ===== Efek scroll ===== */
+.fx-ring{transition:stroke-dasharray .7s cubic-bezier(.34,1.56,.64,1)}
+.fx-stat{transition:transform .35s cubic-bezier(.34,1.56,.64,1);animation:fx-up .7s both}
+.fx-stat:hover{transform:perspective(600px) rotateX(5deg) rotateY(-5deg) translateY(-6px)}
+.fx-window{overflow-x:auto;scroll-snap-type:x mandatory}
+.fx-track{display:flex;gap:1rem;width:max-content}
+.fx-quarter{width:min(72vw,300px);scroll-snap-align:start}
+.fx-stack{position:sticky;top:calc(12px + var(--i) * 18px);min-height:300px;overflow:hidden;box-shadow:0 -8px 30px rgb(0 0 0 / .08);animation:fx-up .6s both}
+.fx-stack::before{content:'';position:absolute;inset:0 0 auto;height:8px;background:var(--c)}
+.fx-steps{max-height:36vh;overflow-y:auto}
+.fx-confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.fx-confetti i{position:absolute;top:-12px;width:8px;height:14px;border-radius:2px;animation:fx-fall 1.1s ease-in forwards}
+@keyframes fx-fall{to{transform:translateY(380px) rotate(540deg);opacity:0}}
+@keyframes fx-up{from{opacity:0;transform:translateY(28px)}}
+@media (min-width:900px) and (min-height:600px){
+.fx-journey{height:240vh}
+.fx-pin{position:sticky;top:16px}
+.fx-window{overflow:hidden;container-type:inline-size}
+.fx-track{transform:translateX(calc(var(--p) * min(0px, 100cqw - 100%)))}
+}
+@media (prefers-reduced-motion:reduce){
+.fx-journey{height:auto}.fx-pin,.fx-stack{position:static}.fx-window{overflow-x:auto}.fx-track{transform:none}
+.fx-stat,.fx-stack,.fx-confetti i{animation:none}.fx-stat:hover{transform:none}
+}
