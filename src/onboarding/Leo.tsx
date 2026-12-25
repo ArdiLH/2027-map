@@ -38,7 +38,7 @@ export default function Leo({ className = '' }: { className?: string }) {
   }
 
   return <div ref={root} className={`leo-root ${className}`}>
-    <button type="button" className="leo-btn" onClick={tap} aria-label="Leo, maskot singa. Tekan untuk melihat gerakannya.">
+    <button type="button" className="leo-btn" onClick={tap} aria-label="Lio, maskot singa. Tekan untuk melihat gerakannya.">
       <svg viewBox="0 0 226 240" fill="none" className={`leo ${move}`} aria-hidden="true">
         <ellipse className="leo-shadow" cx="110" cy="232" rx="58" ry="6" fill="#60341F" opacity=".14" />
         <g className="leo-all">

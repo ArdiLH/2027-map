@@ -1,5 +1,5 @@
 import { FormEvent, useState } from 'react'
-import { Sparkle } from 'lucide-react'
+import Brand from '../Brand'
 import { supabase } from '../supabase'
 
 type Mode = 'login' | 'signup' | 'forgot'
@@ -59,7 +59,7 @@ export default function LoginCard() {
 
   return (
     <form className="ob-card" onSubmit={submit} noValidate>
-      <div className="ob-brand"><span><Sparkle size={18} fill="currentColor" /></span>2027 LIFE MAP</div>
+      <Brand tagline />
       <h2>{heading}</h2>
 
       <label className="ob-field">Email

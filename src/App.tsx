@@ -1,3 +1,5 @@
+import Brand from './Brand'
+import Support from './Support'
 import { FormEvent, ReactNode, useState } from 'react'
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { addDays, format, getISOWeek, parseISO, setDefaultOptions, startOfWeek } from 'date-fns'
@@ -445,11 +447,12 @@ export default function App() {
 
   return <div className="md:flex min-h-screen">
     <aside className="bg-card border-b md:border-b-0 md:border-r border-line p-4 md:w-56 shrink-0 md:h-screen md:sticky md:top-0 flex flex-col gap-4">
+      <Brand tagline />
       <NavLink to="/profile" className={({ isActive }) => `flex gap-3 items-center rounded-xl p-1.5 -m-1.5 transition ${isActive ? 'bg-cream border border-line' : 'hover:bg-bg'}`}>
         <AvatarIcon avatarId={data.profile?.avatarId} avatarBg={data.profile?.avatarBg} size="md" />
         <div className="min-w-0 flex-1">
           <b className="block truncate font-display">{displayName}</b>
-          <p className="meta !text-[9px] truncate">2027 LIFE MAP • PROFIL</p>
+          <p className="meta !text-[9px] truncate">LIHAT PROFIL</p>
         </div>
         <User size={14} className="text-mute shrink-0" />
       </NavLink>
@@ -484,11 +487,12 @@ export default function App() {
         </button>
         {action && <button className="btn flex gap-2 items-center" onClick={() => setOpen(true)}><Plus size={16} />{action.label}</button>}
       </header>
-      <main className="p-4 md:p-8 space-y-6 max-w-6xl">
+      <main className="p-4 pb-24 md:p-8 md:pb-24 space-y-6 max-w-6xl">
         {isEmpty && <button className="underline" onClick={() => { put(sample()); notify('Data contoh dimuat.') }}>Isi dengan data contoh</button>}
         <Routes>{pages.map(([to, , , Page]) => <Route key={to} path={to} element={<Page />} />)}<Route path="/profile" element={<Profile />} /></Routes>
       </main>
     </div>
+    <Support active={!isEmpty} />
     {open && action && <Form title={action.label} fields={action.fields} save={action.save} close={() => setOpen(false)} />}
   </div>
 }

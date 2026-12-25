@@ -1,3 +1,4 @@
+import Backup from './Backup'
 import { FormEvent, useState } from 'react'
 import { format, parseISO } from 'date-fns'
 import { Check, Moon, Sparkle, Sun } from 'lucide-react'
@@ -322,6 +323,7 @@ export default function Profile() {
             </button>
           </form>
         </section>
+        <Backup />
       </div>
     </>
   )

@@ -35,3 +35,6 @@ body{@apply bg-bg text-ink font-sans text-sm antialiased transition-colors durat
 .h2{@apply font-display text-xl font-bold tracking-tight}
 .box{@apply w-7 h-7 shrink-0 rounded-md grid place-items-center transition}
 }
+.support-pop{animation:support-pop .5s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes support-pop{from{opacity:0;transform:translateY(60px) scale(.8)}}
+@media (prefers-reduced-motion:reduce){.support-pop{animation:none}}

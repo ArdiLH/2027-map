@@ -1,6 +1,6 @@
 import { FormEvent, ReactNode, useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
-import { Sparkle } from 'lucide-react'
+import Brand from './Brand'
 import { supabase } from './supabase'
 import { Provider } from './store'
 import Onboarding from './onboarding/Onboarding'
@@ -31,7 +31,7 @@ function ResetPasswordCard({ onDone }: { onDone: () => void }) {
   return (
     <div className="ob ob-slide on ob-login">
       <form className="ob-card" onSubmit={submit} noValidate>
-        <div className="ob-brand"><span><Sparkle size={18} fill="currentColor" /></span>2027 LIFE MAP</div>
+        <Brand tagline />
         <h2>Buat kata sandi baru</h2>
         <label className="ob-field">Kata sandi baru (minimal 6 karakter)
           <input type="password" value={password} autoComplete="new-password" onChange={e => { setPassword(e.target.value); setErr('') }} />
